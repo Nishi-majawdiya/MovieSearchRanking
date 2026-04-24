@@ -1,0 +1,72 @@
+@model CompareViewModel
+
+@{
+    ViewData["Title"] = "Compare";
+
+    string BuildStars(float rating)
+    {
+        var count = (int)MathF.Round(rating, MidpointRounding.AwayFromZero);
+        count = Math.Clamp(count, 1, 5);
+        return new string('\u2605', count);
+    }
+}
+
+<section class="simple-demo-wrap">
+    <div class="simple-demo-card compare-demo-card">
+        <div class="demo-title-row">
+            <div class="demo-icon">◎</div>
+            <h1 class="demo-title">Comparison Demo</h1>
+        </div>
+
+        <form asp-action="Compare" method="get" class="simple-search-form">
+            <label for="query" class="simple-label">Search Query</label>
+            <div class="simple-search-row">
+                <input id="query" name="query" value="@Model.Query" class="form-control simple-input" placeholder="action" />
+                <button type="submit" class="btn btn-primary simple-button">Compare</button>
+            </div>
+        </form>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Notice))
+        {
+            <p class="simple-message">@Model.Notice</p>
+        }
+
+        <p class="query-preview">User searches: <strong>"@Model.Query"</strong></p>
+
+        <div class="simple-compare-grid">
+            <div class="simple-compare-panel">
+                <h2 class="compare-title">Without Ranking</h2>
+                <p class="compare-caption">Simple sorting by rating</p>
+                <ol class="simple-results-list compact-list">
+                    @foreach (var movie in Model.BaselineResults)
+                    {
+                        <li class="simple-result-item">
+                            <span class="movie-line">
+                                <span class="movie-name">@movie.MovieTitle</span>
+                                <span class="movie-stars">@BuildStars(movie.Rating)</span>
+                            </span>
+                        </li>
+                    }
+                </ol>
+                <p class="compare-metric">NDCG: @Model.BaselineNdcg.ToString("0.000") | MAP: @Model.BaselineMap.ToString("0.000")</p>
+            </div>
+
+            <div class="simple-compare-panel">
+                <h2 class="compare-title">With Ranking</h2>
+                <p class="compare-caption">ML.NET LightGBM output</p>
+                <ol class="simple-results-list compact-list">
+                    @foreach (var movie in Model.RankedResults)
+                    {
+                        <li class="simple-result-item">
+                            <span class="movie-line">
+                                <span class="movie-name">@movie.MovieTitle</span>
+                                <span class="movie-stars">@BuildStars(movie.Rating)</span>
+                            </span>
+                        </li>
+                    }
+                </ol>
+                <p class="compare-metric">NDCG: @Model.RankedNdcg.ToString("0.000") | MAP: @Model.RankedMap.ToString("0.000")</p>
+            </div>
+        </div>
+    </div>
+</section>

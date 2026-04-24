@@ -1,0 +1,58 @@
+@model SearchViewModel
+
+@{
+    ViewData["Title"] = "Search";
+
+    string BuildStars(float rating)
+    {
+        var count = (int)MathF.Round(rating, MidpointRounding.AwayFromZero);
+        count = Math.Clamp(count, 1, 5);
+        return new string('\u2605', count);
+    }
+}
+
+<section class="simple-demo-wrap">
+    <div class="simple-demo-card">
+        <div class="demo-title-row">
+            <div class="demo-icon">◎</div>
+            <h1 class="demo-title">Output Demo</h1>
+        </div>
+
+        <form asp-action="Index" method="get" class="simple-search-form">
+            <label for="query" class="simple-label">User searches:</label>
+            <div class="simple-search-row">
+                <input id="query" name="query" value="@Model.Query" class="form-control simple-input" placeholder="action" />
+                <button type="submit" class="btn btn-primary simple-button">Search</button>
+            </div>
+        </form>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ValidationMessage))
+        {
+            <p class="simple-message">@Model.ValidationMessage</p>
+        }
+        else
+        {
+            <p class="query-preview">User searches: <strong>"@Model.Query"</strong></p>
+            <p class="simple-subtitle">Instead of random list:</p>
+
+            <ol class="simple-results-list">
+                @foreach (var movie in Model.RankedResults.Take(8))
+                {
+                    <li class="simple-result-item">
+                        <span class="movie-line">
+                            <span class="movie-name">@movie.MovieTitle</span>
+                            <span class="movie-stars">@BuildStars(movie.Rating)</span>
+                        </span>
+                        <div class="simple-meta">
+                            Genre: @movie.Genre | Score: @movie.Score.ToString("0.000")
+                        </div>
+                    </li>
+                }
+            </ol>
+
+            <div class="simple-actions">
+                <a class="btn btn-outline-secondary simple-link-btn" asp-action="Compare" asp-route-query="@Model.Query">Compare Ranking</a>
+            </div>
+        }
+    </div>
+</section>
